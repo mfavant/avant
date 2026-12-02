@@ -1,0 +1,177 @@
+// tools/generate_proto_lua.js 的代码生成测试用例。
+// 本文件会被 protocol/Makefile 的 wildcard 一起编译，因此必须保持为合法的 proto2 文件。
+// 它覆盖：注释、空语句、枚举（十六进制/八进制/负数/别名/options/reserved）、
+// 嵌套类型、全部标量类型、repeated、map、oneof、跨文件类型、绝对类型名、
+// 字段 options、extend、extensions、service 等解析/生成分支。
+
+syntax = "proto2";
+
+package avant;
+
+option go_package = "/proto_res";
+option java_package = "com.avant.codegen.test";
+
+import "proto_lua.proto";
+import public "proto_cmd.proto";
+
+/* 块注释里的伪代码必须被 tokenizer 忽略：
+message ProtoCodegenTestFakeMessage {
+    optional int32 fake_field = 1;
+}
+enum ProtoCodegenTestFakeEnum {
+    FAKE = 0;
+}
+*/
+
+// 顶层空语句，解析器应直接跳过。
+;
+
+// 顶层枚举注释第一行
+// 顶层枚举注释第二行
+//
+// 顶层枚举注释最后一行
+enum ProtoCodegenTestEnum { // 枚举声明行尾注释
+    option allow_alias = true;
+
+    // 零值
+    PROTO_CODEGEN_TEST_ENUM_NONE = 0;
+    // 十六进制值
+    PROTO_CODEGEN_TEST_ENUM_HEX = 0x10;
+    // 八进制值
+    PROTO_CODEGEN_TEST_ENUM_OCT = 010;
+    // 负数值
+    PROTO_CODEGEN_TEST_ENUM_NEGATIVE = -1; // 枚举值行尾注释
+    // 别名值 + 枚举值 options
+    PROTO_CODEGEN_TEST_ENUM_ALIAS = 0 [deprecated = true];
+
+    reserved 100 to 199;
+    reserved "PROTO_CODEGEN_TEST_ENUM_RESERVED";
+} // 枚举结束行尾注释（生成器会丢弃）
+
+// 这段注释和下面的 message 之间有空行，不应挂到 message 上。
+
+// 顶层 message 注释第一行
+// 顶层 message 注释第二行
+message ProtoCodegenTestOuter { // 类型声明行尾注释
+    option deprecated = true;
+
+    reserved 900 to 999;
+    reserved "old_field";
+    extensions 1000 to max;
+
+    // 空语句，解析器应直接跳过。
+    ;
+
+    /* ===== 全部标量类型 ===== */
+    required int32 int32_field = 1;
+    optional int64 int64_field = 2;
+    optional uint32 uint32_field = 3;
+    optional uint64 uint64_field = 4;
+    optional sint32 sint32_field = 5;
+    optional sint64 sint64_field = 6;
+    optional fixed32 fixed32_field = 7;
+    optional fixed64 fixed64_field = 8;
+    optional sfixed32 sfixed32_field = 9;
+    optional sfixed64 sfixed64_field = 10;
+
+    // 这条注释会被空行丢弃。
+
+    // float 字段注释
+    optional float float_field = 11;
+    optional double double_field = 12;
+
+    // 字段注释第一行
+    //
+    // 字段注释最后一行
+    optional bool bool_field = 13;
+    optional string string_field = 14;
+    optional bytes bytes_field = 15; // 只有行尾注释
+
+    /* ===== 本地/嵌套/跨文件类型 ===== */
+    optional Inner inner = 16;
+    optional Inner.Deep deep = 17;
+    optional Kind kind = 18;
+    optional .avant.ProtoCodegenTestOuter.Inner absolute_inner = 19;
+    optional .avant.ProtoCodegenTestOuter.Kind absolute_kind = 20;
+    optional avant.ProtoLuaTestData cross_file = 21;
+    optional .avant.ProtoLuaTestData absolute_cross_file = 22;
+    optional ProtoCmd imported_enum = 23;
+
+    // 标签和类型之间、等号和字段号之间都可以有块注释。
+    optional /* label 与 type 之间 */ string comment_between_label_and_type = 24;
+    optional int32 comment_between_equals_and_number = /* 字段号之前 */ 25;
+
+    // 字符串里的 ; } { // [ ] 不能干扰 tokenizer。
+    optional string escaped_default = 26 [default = "a;b}c{d//e[f]g\"h\\i"];
+
+    /* ===== repeated ===== */
+    repeated int32 repeated_int32 = 30;
+    repeated string repeated_string = 31;
+    repeated bytes repeated_bytes = 32;
+    repeated Inner repeated_inner = 33;
+    repeated Inner.Deep repeated_deep = 34;
+    repeated Kind repeated_kind = 35;
+    repeated avant.ProtoLuaTestData repeated_cross_file = 36;
+    repeated avant.ProtoLuaVMMsgType repeated_cross_file_enum = 37;
+
+    /* ===== map ===== */
+    // map 字段注释
+    map<string, int32> map_string_int32 = 40;
+    map<int32, string> map_int32_string = 41;
+    map<uint64, bytes> map_uint64_bytes = 42;
+    map<bool, Kind> map_bool_enum = 43;
+    map<string, Inner> map_string_inner = 44;
+    map<string, Inner.Deep> map_string_deep = 45;
+    map<string, avant.ProtoLuaTestData> map_string_cross_file = 46;
+    map<string, .avant.ProtoLuaTestData> map_string_absolute_cross_file = 47;
+
+    /* ===== oneof ===== */
+    // oneof 注释第一行
+    // oneof 注释第二行
+    oneof choice { // oneof 声明行尾注释
+        // oneof 字段注释
+        int32 choice_int32 = 50;
+        string choice_string = 51; // oneof 字段行尾注释
+        Inner choice_inner = 52;
+        Kind choice_kind = 53;
+        .avant.ProtoLuaTestData choice_cross_file = 54;
+    }
+
+    // 嵌套枚举
+    enum Kind {
+        // 未知值
+        KIND_UNKNOWN = 0;
+        // 值一
+        KIND_ONE = 1; // 嵌套枚举值行尾注释
+    }
+
+    // 嵌套 message
+    message Inner {
+        // 引用外层 message
+        optional ProtoCodegenTestOuter parent = 1;
+        // 引用同级嵌套 message
+        optional Deep deep = 2;
+        // 引用同级嵌套 enum
+        optional Kind kind = 3;
+
+        // 三层嵌套 message
+        message Deep {
+            optional string value = 1;
+        }
+    }
+
+    // 嵌套 extend 声明，解析器应跳过。
+    extend ProtoCodegenTestOuter {
+        optional int32 nested_extension = 1001;
+    }
+} // message 结束行尾注释（生成器会丢弃）
+
+// 顶层 extend 声明，解析器应跳过。
+extend ProtoCodegenTestOuter {
+    optional string top_level_extension = 1000;
+}
+
+// service 声明，解析器应跳过。
+service ProtoCodegenTestService {
+    rpc Echo (ProtoCodegenTestOuter) returns (ProtoCodegenTestOuter);
+}

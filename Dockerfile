@@ -51,7 +51,7 @@ RUN echo "END=>building AVANT_JIT_VERSION=OFF"
 # AVANT_JIT_VERSION=OFF
 
 WORKDIR /avant
-RUN make clean && make
+RUN make clean && make proto
 
 WORKDIR /avant/bin
 ENTRYPOINT ["/bin/bash", "-c"]

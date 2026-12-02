@@ -37,10 +37,10 @@ make -j4
 ## Lua codegen (regenerate after `.proto` changes)
 
 ```bash
-make proto      # root Makefile: node ./generate_proto_lua.js ./protocol ./bin/lua/ProtoLua
+make proto      # root Makefile: node ./tools/generate_proto_lua.js ./protocol ./bin/lua/ProtoLua
 ```
 
-Only regenerates `bin/lua/ProtoLua/*` (`ProtoLua_`-prefixed modules). Hand-editing those files is futile — fix the `.proto` and re-run. (The README's `node node` is a typo; use `make proto`.)
+Only regenerates `bin/lua/ProtoLua/*` (`ProtoLua_`-prefixed modules). Hand-editing those files is futile — fix the `.proto` and re-run. See `tools/README.md` for codegen details.
 
 ## Running
 

@@ -11,7 +11,7 @@ else
     exit 1
 fi
 
-make
+make proto
 cd protocol && make
 cd ..
 
