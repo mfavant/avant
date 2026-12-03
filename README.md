@@ -76,10 +76,10 @@ cd build
 cmake -DAVANT_JIT_VERSION=OFF ..
 make -j4
 cd ..
-node ./tools/generate_proto_lua.js ./protocol ./bin/lua/ProtoLua
+node ./codegen/generate_proto_lua.js ./protocol ./bin/lua/ProtoLua
 ```
 
-Lua codegen details: [tools/README.md](./tools/README.md)
+Lua codegen details: [codegen/README.md](./codegen/README.md)
 
 More Details: [Other Installing Third-Party Example](./install_third_party_example.md)
 

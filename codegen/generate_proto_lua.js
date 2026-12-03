@@ -877,16 +877,16 @@ function writeImportFile(outDir, protoImport) {
   console.log(`生成成功: ${importPath}`);
 }
 
-// node tools/generate_proto_lua.js [<proto文件或目录> [<输出目录>]]
+// node codegen/generate_proto_lua.js [<proto文件或目录> [<输出目录>]]
 function main() {
   const args = process.argv.slice(2);
 
   if (args.length > 2) {
-    console.error('用法: node tools/generate_proto_lua.js [<proto文件或目录> [<输出目录>]]');
+    console.error('用法: node codegen/generate_proto_lua.js [<proto文件或目录> [<输出目录>]]');
     process.exit(1);
   }
 
-  // 默认路径相对项目根目录解析（脚本位于 tools/ 下），避免从其它工作目录运行时读写到错误位置
+  // 默认路径相对项目根目录解析（脚本位于 codegen/ 下），避免从其它工作目录运行时读写到错误位置
   const projectRoot = join(__dirname, '..');
   const inputPath = args[0] || join(projectRoot, 'protocol');
   const outDir = args[1] || join(projectRoot, 'bin', 'lua', 'ProtoLua');

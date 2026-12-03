@@ -1,4 +1,4 @@
-// tools/generate_proto_lua.js 的代码生成测试用例。
+// codegen/generate_proto_lua.js 的代码生成测试用例。
 // 本文件会被 protocol/Makefile 的 wildcard 一起编译，因此必须保持为合法的 proto2 文件。
 // 它覆盖：注释、空语句、枚举（十六进制/八进制/负数/别名/options/reserved）、
 // 嵌套类型、全部标量类型、repeated、map、oneof、跨文件类型、绝对类型名、

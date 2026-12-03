@@ -1,6 +1,6 @@
 PROTO_DIR := ./protocol
 LUA_PROTO_DIR := ./bin/lua/ProtoLua
-PROTO_CODEGEN := ./tools/generate_proto_lua.js
+PROTO_CODEGEN := ./codegen/generate_proto_lua.js
 
 .PHONY: proto clean
 
